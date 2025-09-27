@@ -1,0 +1,65 @@
+# it is used to run multiple  container  at one time
+#  manage all the services as once 
+# one command with entire application run 
+
+# version: "3.8"
+
+services:
+  mongo:
+    image: mongodb/mongodb-community-server:latest
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq_node
+    ports:
+      - "5672:5672"     # for communication
+      - "15672:15672"   # management UI
+
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mongo
+    
+
+
+  task-service:
+    build: ./task-service
+    container_name: task-service
+    ports:
+      - "3002:3002"
+    depends_on:
+      - mongo
+      - rabbitmq
+
+volumes:
+  mongo_data:
+
+
+
+  # rabbitmq:
+  #   image: rabbitmq:3-management
+  #   container_name: rabbitmq
+  #   ports:
+  #     - "5672:5672"     # for communication
+  #     - "15672:15672"   # management UI
+  #   environment:
+  #     RABBITMQ_DEFAULT_USER: guest
+  #     RABBITMQ_DEFAULT_PASS: guest
+
+  # task-service:
+  #   build: ./task-service
+  #   container_name: task-service
+  #   ports:
+  #     - "5000:5000"
+  #   depends_on:
+  #     - mongo
+  #     - rabbitmq
