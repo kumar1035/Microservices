@@ -1,24 +1,22 @@
 const express = require('express')
 const mongoose = require('mongoose')
 const bodyParser = require('body-parser')
+const cors = require('cors')
 
 
 const app = express()
 
-const port=3001
+const port = process.env.PORT || 3001
+const mongoUri = process.env.MONGO_URI || 'mongodb://mongo:27017/users'
+
+app.use(cors())
+app.use(bodyParser.json())
+
 app.get('/', (req, res) => {
   res.send('Hello World!')
 })
 
-app.use(bodyParser.json())
-
-//connection to mongodb
-// mongoose.connect('mongodb://localhost:27017/users')
-// .then(() => console.log("connect to mongodb"))
-// .catch(err => console.log("mongodb connection error:",err));
-
-
-mongoose.connect('mongodb://mongo:27017/users')
+mongoose.connect(mongoUri)
 .then(() => console.log("connect to mongodb"))
 .catch(err => console.log("mongodb connection error:",err));
 

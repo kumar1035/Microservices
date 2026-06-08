@@ -40,6 +40,28 @@ services:
       - mongo
       - rabbitmq
 
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    ports:
+      - "3003:3003"
+    depends_on:
+      - mongo
+      - rabbitmq
+
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3080:3000"
+    depends_on:
+      - user-service
+      - task-service
+      - notification-service
+
+
 volumes:
   mongo_data:
 

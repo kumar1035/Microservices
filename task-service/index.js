@@ -1,18 +1,22 @@
 const express = require('express')
 const mongoose = require('mongoose')
 const bodyParser = require('body-parser')
+const cors = require('cors')
 const amqp = require('amqplib');
 
 
 const app = express()
-const port=3002
+const port = process.env.PORT || 3002
+const mongoUri = process.env.MONGO_URI || 'mongodb://mongo:27017/tasks'
+const rabbitmqUrl = process.env.RABBITMQ_URL || 'amqp://rabbitmq_node'
 
+app.use(cors())
 app.use(bodyParser.json())
 
 
 
 
-mongoose.connect('mongodb://mongo:27017/tasks')
+mongoose.connect(mongoUri)
 .then(() => console.log("connect to mongodb"))
 .catch(err => console.log("mongodb connection error:",err));
 
@@ -38,7 +42,7 @@ let channel,connection;
 async function connectionRabbitMQWithRetry(retries =5,delay = 3000) {
     while(retries){
         try{
-            connection = await amqp.connect('amqp://rabbitmq_node');
+            connection = await amqp.connect(rabbitmqUrl);
             channel = await connection.createChannel();
             await channel.assertQueue('task-created');
             console.log("connected to rabbitmq");
